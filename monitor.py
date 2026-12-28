@@ -42,8 +42,14 @@ def load_state() -> dict:
 
 
 def save_state(state: dict) -> None:
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2)
+    # Write a temporary file first so an interrupted write can't damage the state
+    temp_file = STATE_FILE.with_name(STATE_FILE.name + ".tmp")
+    try:
+        with open(temp_file, "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
+        os.replace(temp_file, STATE_FILE)
+    finally:
+        temp_file.unlink(missing_ok=True)
 
 
 def fetch_hash(url: str) -> str | None:
