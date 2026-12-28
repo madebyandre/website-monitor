@@ -61,6 +61,11 @@ def check_urls(urls: list, state: dict) -> list:
     print("\nChecking URLs...")
     changes = []
     for entry in urls:
+        if not (isinstance(entry, dict)
+                and isinstance(entry.get("name"), str)
+                and isinstance(entry.get("url"), str)):
+            print(f"  [ERROR] Skipping entry without a name and url: {entry!r}")
+            continue
         name = entry["name"]
         url = entry["url"]
         print(f"  Checking: {name}")
@@ -109,6 +114,14 @@ def send_email(changes: list) -> bool:
 
 # This is the function schedule will call on every interval
 def run_check() -> None:
+    try:
+        check_once()
+    except Exception as e:
+        # schedule does not catch errors, so one would stop the monitor
+        print(f"  [ERROR] Check failed: {type(e).__name__}: {e}")
+
+
+def check_once() -> None:
     urls = load_urls()
     if not urls:
         return
