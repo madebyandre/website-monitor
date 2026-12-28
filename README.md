@@ -7,7 +7,7 @@ Monitors a list of websites for content changes on a schedule and sends an email
 ### 1. Install dependencies
 
 ```bash
-pip3 install requests schedule python-dotenv
+pip3 install -r requirements.txt
 ```
 
 ### 2. Create your URLs config file

@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 import smtplib
+import ssl
 import time
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from pathlib import Path
+import certifi
 import requests
 import schedule
 from dotenv import load_dotenv
@@ -95,7 +97,7 @@ def send_email(changes: list) -> None:
     msg.attach(MIMEText(body, "plain"))
     try:
         with smtplib.SMTP("smtp.gmail.com", 587) as server:
-            server.starttls()
+            server.starttls(context=ssl.create_default_context(cafile=certifi.where()))
             server.login(sender, password)
             server.sendmail(sender, receiver, msg.as_string())
         print(f"  [EMAIL] Notification sent to {receiver}")
