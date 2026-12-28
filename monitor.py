@@ -80,13 +80,13 @@ def check_urls(urls: list, state: dict) -> list:
     return changes
 
 
-def send_email(changes: list) -> None:
+def send_email(changes: list) -> bool:
     sender = os.getenv("SENDER_EMAIL")
     password = os.getenv("SENDER_PASSWORD")
     receiver = os.getenv("RECEIVER_EMAIL")
     if not all([sender, password, receiver]):
         print("  [ERROR] Missing email credentials in .env file.")
-        return
+        return False
     body = "The following websites have changed:\n\n"
     for entry in changes:
         body += f"  - {entry['name']}: {entry['url']}\n"
@@ -101,8 +101,10 @@ def send_email(changes: list) -> None:
             server.login(sender, password)
             server.sendmail(sender, receiver, msg.as_string())
         print(f"  [EMAIL] Notification sent to {receiver}")
+        return True
     except Exception as e:
         print(f"  [ERROR] Failed to send email: {e}")
+        return False
 
 
 # This is the function schedule will call on every interval
@@ -111,13 +113,17 @@ def run_check() -> None:
     if not urls:
         return
     state = load_state()
+    previous = dict(state)
     changes = check_urls(urls, state)
-    save_state(state)
     if changes:
         print(f"\n{len(changes)} change(s) detected.")
-        send_email(changes)
+        if not send_email(changes):
+            # Keep the old hashes so the next check reports these again
+            for entry in changes:
+                state[entry["url"]] = previous[entry["url"]]
     else:
         print("\nNo changes detected.")
+    save_state(state)
 
 
 def main():
