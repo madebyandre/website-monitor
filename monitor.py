@@ -145,11 +145,18 @@ def check_once() -> None:
     save_state(state)
 
 
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Monitor websites for content changes."
     )
-    parser.add_argument("--interval", type=int, default=60,
+    parser.add_argument("--interval", type=positive_int, default=60,
         help="Minutes between checks (default: 60)")
     parser.add_argument("--check-now", action="store_true",
         help="Run an immediate check before starting the schedule")
