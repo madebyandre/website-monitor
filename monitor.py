@@ -107,7 +107,7 @@ def send_email(changes: list) -> bool:
     msg["Subject"] = f"Website Monitor: {len(changes)} change(s) detected"
     msg.attach(MIMEText(body, "plain"))
     try:
-        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:
             server.starttls(context=ssl.create_default_context(cafile=certifi.where()))
             server.login(sender, password)
             server.sendmail(sender, receiver, msg.as_string())
